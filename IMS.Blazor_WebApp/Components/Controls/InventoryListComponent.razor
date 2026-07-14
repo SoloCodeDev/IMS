@@ -1,0 +1,57 @@
+﻿@rendermode InteractiveServer
+@inject IViewInventoriesByNameUseCase ViewInventoriesByNameUseCase
+@using IMS.CoreBusiness
+@using IMS.UseCases.PloginInterfaces
+@inject IInventoryRepository InventoryRepository
+ 
+
+
+
+<table class="table">
+     <thead>
+         <tr>
+            <th>Name</th>
+            <th>Quantity</th>
+             <th>Price</th>
+             <th>Action</th>
+             
+         </tr>
+     </thead>
+     <tbody>
+        @if (inventories is not null && inventories.Count > 0)
+        {
+            foreach (var inv in inventories)
+            {
+                <InventoryListItemComponent Inventory="inv" Ondelete="HandleDeleteAsync"></InventoryListItemComponent>
+
+            }
+        }
+        else
+        {
+            <tr>
+                <td colspan="4">No inventories found.</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+
+@code {
+    private List<Inventory>? inventories;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadInventoriesAsync();
+    }
+
+    private async Task LoadInventoriesAsync()
+    {
+        inventories = (await ViewInventoriesByNameUseCase.ExecuteAsync()).ToList();
+    }
+
+    private async Task HandleDeleteAsync(int inventoryId)
+    {
+        await InventoryRepository.DeleteInventoryIdAsync(inventoryId);
+        await LoadInventoriesAsync();
+    }
+}
